@@ -1,0 +1,7 @@
+{
+  "id": "testkit-broken",
+  "name": "Testkit Broken",
+  "description": "Plugin that throws while loading, used to test openclaw-plugin-testkit.",
+  "activation": { "onStartup": false },
+  "configSchema": { "type": "object", "additionalProperties": false, "properties": {} }
+}

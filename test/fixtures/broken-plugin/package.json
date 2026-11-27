@@ -1,0 +1,12 @@
+{
+  "name": "testkit-broken-plugin",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Plugin that throws while loading, used to test openclaw-plugin-testkit.",
+  "files": ["index.js", "openclaw.plugin.json"],
+  "openclaw": {
+    "extensions": ["./index.js"],
+    "compat": { "pluginApi": ">=2026.10.34", "minGatewayVersion": "2026.10.34" }
+  }
+}

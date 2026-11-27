@@ -1,0 +1,7 @@
+{
+  "id": "testkit-hello",
+  "name": "Testkit Hello",
+  "description": "Smallest possible OpenClaw plugin, used to test openclaw-plugin-testkit.",
+  "activation": { "onStartup": false },
+  "configSchema": { "type": "object", "additionalProperties": false, "properties": {} }
+}

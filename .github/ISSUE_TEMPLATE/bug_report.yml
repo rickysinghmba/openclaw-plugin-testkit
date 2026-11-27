@@ -1,0 +1,36 @@
+name: Bug report
+description: The kit doesn't work as the README says it should.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you ran, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: kit
+    attributes:
+      label: Test kit version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: openclaw
+    attributes:
+      label: OpenClaw version
+      description: Output of `openclaw --version`.
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system and Node version
+      placeholder: "macOS 26, Node 24.22"
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: The command output or error. Remove tokens and private paths first.
+      render: text
