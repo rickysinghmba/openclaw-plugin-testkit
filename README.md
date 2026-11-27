@@ -18,8 +18,9 @@ OpenClaw's own test helpers (`openclaw/plugin-sdk/*-test-*`) cover unit tests, a
 `@openclaw/plugin-inspector` checks a package without running it. This kit covers the step after
 those: does the packed plugin install, load and work in a running OpenClaw?
 
-> **Status: 0.1, early.** Tested on macOS with OpenClaw 2026.11.9, on a small fixture plugin, a
-> provider plugin and a channel plugin. Please report what you find.
+> **Status: 0.1, early.** Tested with OpenClaw 2026.11.9 on macOS and, in CI, on Linux. On macOS
+> it has also been run on a provider plugin and a channel plugin. Not on npm yet. Please report
+> what you find.
 
 ## Requirements
 
@@ -29,8 +30,10 @@ those: does the packed plugin install, load and work in a running OpenClaw?
 
 ## Install
 
+Until the first npm release, install from GitHub:
+
 ```bash
-npm install --save-dev openclaw-plugin-testkit
+npm install --save-dev github:rickysinghmba/openclaw-plugin-testkit
 ```
 
 ## Quick check from the command line

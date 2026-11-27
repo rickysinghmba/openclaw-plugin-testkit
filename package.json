@@ -5,19 +5,51 @@
   "type": "module",
   "license": "MIT",
   "author": "rickysinghmba",
-  "repository": { "type": "git", "url": "git+https://github.com/rickysinghmba/openclaw-plugin-testkit.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rickysinghmba/openclaw-plugin-testkit.git"
+  },
   "homepage": "https://github.com/rickysinghmba/openclaw-plugin-testkit#readme",
-  "bugs": { "url": "https://github.com/rickysinghmba/openclaw-plugin-testkit/issues" },
-  "keywords": ["openclaw", "openclaw-plugin", "testing", "e2e", "end-to-end", "test-kit", "stub-model", "mock-llm", "ci"],
-  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "bugs": {
+    "url": "https://github.com/rickysinghmba/openclaw-plugin-testkit/issues"
+  },
+  "keywords": [
+    "openclaw",
+    "openclaw-plugin",
+    "testing",
+    "e2e",
+    "end-to-end",
+    "test-kit",
+    "stub-model",
+    "mock-llm",
+    "ci"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
   "types": "./dist/index.d.ts",
-  "bin": { "openclaw-plugin-testkit": "./dist/cli.js" },
-  "files": ["dist", "README.md", "LICENSE"],
+  "bin": {
+    "openclaw-plugin-testkit": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "npm run build && node --test test/*.test.js",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "prepare": "npm run build"
   },
-  "devDependencies": { "@types/node": "^24.19.4", "typescript": "^5.9.3" },
-  "engines": { "node": ">=22" }
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=22"
+  }
 }
