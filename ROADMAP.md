@@ -4,7 +4,6 @@ Plans, not promises. Please open an issue if something here matters to you or is
 
 ## Now
 
-- Publish to npm.
 - Test against more OpenClaw versions (2026.10.34 and the current release).
 
 ## Next

@@ -32,7 +32,7 @@
   },
   "types": "./dist/index.d.ts",
   "bin": {
-    "openclaw-plugin-testkit": "./dist/cli.js"
+    "openclaw-plugin-testkit": "dist/cli.js"
   },
   "files": [
     "dist",
