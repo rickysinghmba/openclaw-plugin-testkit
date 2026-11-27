@@ -77,3 +77,35 @@ test("parseJsonOutput skips log lines before the JSON", () => {
   assert.deepEqual(parseJsonOutput('[\n {"id": 1}\n]\ntrailing log line'), [{ id: 1 }]);
   assert.throws(() => parseJsonOutput("no json here"), /no JSON found/);
 });
+
+test("can answer with tool calls, and reports offered tools and tool results", async (t) => {
+  const stub = await startStubModel({
+    reply: (request) =>
+      request.toolResults.length === 0 ? { toolCalls: [{ name: "get_weather", arguments: { city: "Paris" } }] } : `tool said: ${request.toolResults[0]}`,
+  });
+  t.after(() => stub.close());
+  const tools = [{ type: "function", function: { name: "get_weather", parameters: { type: "object" } } }];
+  const first = await (await chat(stub, { tools, messages: [{ role: "user", content: "weather?" }] })).json();
+  assert.equal(first.choices[0].finish_reason, "tool_calls");
+  const call = first.choices[0].message.tool_calls[0];
+  assert.equal(call.function.name, "get_weather");
+  assert.deepEqual(JSON.parse(call.function.arguments), { city: "Paris" });
+  assert.deepEqual(stub.requests[0].toolNames, ["get_weather"]);
+
+  const streamed = await (await chat(stub, { stream: true, tools, messages: [{ role: "user", content: "weather?" }] })).text();
+  const chunks = streamed.split("\n\n").filter((line) => line.startsWith("data: {")).map((line) => JSON.parse(line.slice(6)));
+  assert.equal(chunks.find((chunk) => chunk.choices[0].delta.tool_calls).choices[0].delta.tool_calls[0].function.name, "get_weather");
+  assert.equal(chunks.at(-1).choices[0].finish_reason, "tool_calls");
+
+  const second = await (
+    await chat(stub, {
+      tools,
+      messages: [
+        { role: "user", content: "weather?" },
+        { role: "assistant", content: null, tool_calls: [call] },
+        { role: "tool", tool_call_id: call.id, content: "sunny" },
+      ],
+    })
+  ).json();
+  assert.equal(second.choices[0].message.content, "tool said: sunny");
+});

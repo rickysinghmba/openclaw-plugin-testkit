@@ -17,11 +17,18 @@ export type StubModelRequest = {
   lastUserText: string;
   /** Text of the system prompt ("" when there is none). */
   systemText: string;
+  /** Names of the tools OpenClaw offered the model in this request. */
+  toolNames: string[];
+  /** Text of every tool result in the conversation so far, oldest first. */
+  toolResults: string[];
   stream: boolean;
   receivedAt: number;
 };
 
-export type StubModelReply = string | ((request: StubModelRequest) => string | Promise<string>);
+/** Makes the model call tools instead of answering with text. */
+export type StubToolCalls = { toolCalls: Array<{ name: string; arguments?: Record<string, unknown> }> };
+export type StubModelAnswer = string | StubToolCalls;
+export type StubModelReply = StubModelAnswer | ((request: StubModelRequest) => StubModelAnswer | Promise<StubModelAnswer>);
 
 export type StubModelOptions = {
   /** What the model answers. Default: "Stub model reply." */
@@ -70,8 +77,11 @@ function describeRequest(body: Record<string, unknown>): StubModelRequest {
     .filter((m) => m.role === "system" || m.role === "developer")
     .map((m) => contentText(m.content))
     .join("\n");
+  const tools = Array.isArray(body.tools) ? (body.tools as Array<{ name?: string; function?: { name?: string } }>) : [];
   return {
     body,
+    toolNames: tools.map((tool) => tool.function?.name ?? tool.name ?? "").filter(Boolean),
+    toolResults: messages.filter((m) => m.role === "tool").map((m) => contentText(m.content)),
     userTexts,
     userText: userTexts.join("\n"),
     lastUserText: userTexts.at(-1) ?? "",
@@ -128,15 +138,26 @@ export async function startStubModel(options: StubModelOptions = {}): Promise<St
         waiter.resolve(request);
       }
     }
-    let text: string;
+    let answer: StubModelAnswer;
     try {
-      text = typeof reply === "function" ? await reply(request) : reply;
+      answer = typeof reply === "function" ? await reply(request) : reply;
     } catch (error) {
       res.statusCode = 500;
       res.setHeader("content-type", "application/json");
       res.end(JSON.stringify({ error: { message: `stub model reply function threw: ${String(error)}` } }));
       return;
     }
+    const text = typeof answer === "string" ? answer : "";
+    const toolCalls =
+      typeof answer === "string"
+        ? []
+        : answer.toolCalls.map((call, index) => ({
+            index,
+            id: `call_stub_${requests.length}_${index}`,
+            type: "function" as const,
+            function: { name: call.name, arguments: JSON.stringify(call.arguments ?? {}) },
+          }));
+    const finishReason = toolCalls.length > 0 ? "tool_calls" : "stop";
     const id = `chatcmpl-stub-${requests.length}`;
     const created = Math.floor(Date.now() / 1000);
     const usage = { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 };
@@ -147,8 +168,8 @@ export async function startStubModel(options: StubModelOptions = {}): Promise<St
           `data: ${JSON.stringify({ id, object: "chat.completion.chunk", created, model: modelId, choices: [{ index: 0, delta, finish_reason: finish }], ...extra })}\n\n`,
         );
       send({ role: "assistant" }, null);
-      send({ content: text }, null);
-      send({}, "stop", { usage });
+      send(toolCalls.length > 0 ? { tool_calls: toolCalls } : { content: text }, null);
+      send({}, finishReason, { usage });
       res.end("data: [DONE]\n\n");
       return;
     }
@@ -159,7 +180,16 @@ export async function startStubModel(options: StubModelOptions = {}): Promise<St
         object: "chat.completion",
         created,
         model: modelId,
-        choices: [{ index: 0, message: { role: "assistant", content: text }, finish_reason: "stop" }],
+        choices: [
+          {
+            index: 0,
+            message:
+              toolCalls.length > 0
+                ? { role: "assistant", content: null, tool_calls: toolCalls.map(({ index: _index, ...call }) => call) }
+                : { role: "assistant", content: text },
+            finish_reason: finishReason,
+          },
+        ],
         usage,
       }),
     );

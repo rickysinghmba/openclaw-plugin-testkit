@@ -1,7 +1,6 @@
 # openclaw-plugin-testkit
 
 [![CI](https://github.com/rickysinghmba/openclaw-plugin-testkit/actions/workflows/ci.yml/badge.svg)](https://github.com/rickysinghmba/openclaw-plugin-testkit/actions/workflows/ci.yml)
-[![npm](https://img.shields.io/npm/v/openclaw-plugin-testkit)](https://www.npmjs.com/package/openclaw-plugin-testkit)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 End-to-end tests for [OpenClaw](https://openclaw.ai) plugins. The kit installs your plugin into a
@@ -31,8 +30,10 @@ those: does the packed plugin install, load and work in a running OpenClaw?
 
 ## Install
 
+Until the first npm release, install from GitHub:
+
 ```bash
-npm install --save-dev openclaw-plugin-testkit
+npm install --save-dev github:rickysinghmba/openclaw-plugin-testkit
 ```
 
 ## Quick check from the command line
@@ -122,11 +123,28 @@ of the request), `port`, `modelId`, `providerId`.
 
 | Member | What it is |
 | --- | --- |
-| `requests` | Every chat request received. Each has `userText`, `userTexts`, `lastUserText`, `systemText`, `stream` and `body`. |
+| `requests` | Every chat request received. Each has `userText`, `userTexts`, `lastUserText`, `systemText`, `toolNames`, `toolResults`, `stream` and `body`. |
 | `waitForRequest(match?, timeoutMs?)` | Resolves with the first request, past or future, that matches. |
 | `setReply(reply)` | Changes the reply for later requests. |
 | `url`, `port`, `modelRef` | Where it listens, and the `provider/model` reference for config. |
 | `close()` | Stops the server. |
+
+### Testing a plugin's tool
+
+A reply can be tool calls instead of text. Call the tool on the first request, then answer once
+its result comes back:
+
+```js
+const stub = await startStubModel({
+  reply: (request) =>
+    request.toolResults.length === 0
+      ? { toolCalls: [{ name: "my_tool", arguments: { city: "Paris" } }] }
+      : `The tool said: ${request.toolResults[0]}`,
+});
+```
+
+`request.toolNames` lists the tools OpenClaw offered the model, so you can assert that your
+plugin's tool was offered at all.
 
 ## Things worth knowing
 
@@ -138,8 +156,8 @@ of the request), `port`, `modelId`, `providerId`.
 - **Starts are slow.** Each `openclaw` command takes several seconds and a gateway takes 20 to
   60 seconds to become ready, so give end-to-end tests a timeout of several minutes and keep them
   few.
-- **The stub only speaks chat completions.** It doesn't do tool calls, embeddings, images or
-  audio yet.
+- **The stub only speaks chat completions**, with text or tool-call replies. It doesn't do
+  embeddings, images or audio yet.
 
 ## Use in CI
 
