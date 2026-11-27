@@ -131,20 +131,31 @@ of the request), `port`, `modelId`, `providerId`.
 
 ### Testing a plugin's tool
 
-A reply can be tool calls instead of text. Call the tool on the first request, then answer once
-its result comes back:
+A reply can be tool calls instead of text: return `{ toolCalls: [{ name, arguments }] }`.
+
+OpenClaw doesn't hand plugin tools to the model directly. By default the model gets
+`tool_search` and `dispatch_action`, finds your tool by searching, and calls it through
+`dispatch_action`. A stub that calls a plugin tool by its own name gets "unknown tool". Follow the
+same flow:
 
 ```js
 const stub = await startStubModel({
-  reply: (request) =>
-    request.toolResults.length === 0
-      ? { toolCalls: [{ name: "my_tool", arguments: { city: "Paris" } }] }
-      : `The tool said: ${request.toolResults[0]}`,
+  reply: (request) => {
+    if (request.toolResults.length === 0) {
+      return { toolCalls: [{ name: "tool_search", arguments: { query: "what my tool does" } }] };
+    }
+    if (request.toolResults.length === 1) {
+      return { toolCalls: [{ name: "dispatch_action", arguments: { id: "my_tool", args: { city: "Paris" } } }] };
+    }
+    return "Done.";
+  },
 });
 ```
 
-`request.toolNames` lists the tools OpenClaw offered the model, so you can assert that your
-plugin's tool was offered at all.
+`request.toolResults[0]` is then the search result, which shows whether a plain-English query
+finds your tool. `request.toolNames` lists the tools OpenClaw offered the model directly. See
+[openclaw-ntfy's end-to-end test](https://github.com/rickysinghmba/openclaw-ntfy/blob/main/test/e2e.test.js)
+for a complete example.
 
 ## Things worth knowing
 
