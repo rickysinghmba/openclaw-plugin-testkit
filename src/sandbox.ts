@@ -58,6 +58,8 @@ export type Sandbox = {
   readonly stateDir: string;
   /** Token the sandbox gateway requires; the CLI reads it from the sandbox config. */
   readonly gatewayToken: string;
+  /** Port reserved for the sandbox gateway, so the CLI never looks for one on the default port. */
+  readonly gatewayPort: number;
   /** Runs `openclaw <args>` inside the sandbox. Throws on a non-zero exit unless allowFailure is set. */
   cli(args: readonly string[], options?: CliOptions): Promise<CliResult>;
   /** Runs a command that prints JSON and returns the parsed value. */
@@ -233,13 +235,18 @@ export async function createSandbox(options: SandboxOptions = {}): Promise<Sandb
     await cli(["config", "set", path, typeof value === "string" ? value : JSON.stringify(value)]);
   };
 
-  // A local gateway with a token: the CLI reads the token from the sandbox
-  // config, so commands keep working while the gateway is running.
-  await setConfig("gateway", { mode: "local", auth: { mode: "token", token: gatewayToken } });
+  // A local gateway with its own port and token. The port matters even before a
+  // gateway is started: without it the CLI looks for a gateway on OpenClaw's
+  // default port, which is where the user's real gateway listens. The CLI reads
+  // both values from the sandbox config, so commands keep working while the
+  // sandbox gateway is running.
+  const gatewayPort = await freePort();
+  await setConfig("gateway", { mode: "local", port: gatewayPort, auth: { mode: "token", token: gatewayToken } });
 
   const sandbox: Sandbox = {
     stateDir,
     gatewayToken,
+    gatewayPort,
     cli,
     cliJson,
     setConfig,
@@ -309,7 +316,10 @@ export async function createSandbox(options: SandboxOptions = {}): Promise<Sandb
       return { text: findText(raw) ?? "", raw };
     },
     async startGateway(gatewayOptions = {}) {
-      const port = gatewayOptions.port ?? (await freePort());
+      const port = gatewayOptions.port ?? gatewayPort;
+      if (port !== gatewayPort) {
+        await setConfig("gateway.port", port);
+      }
       const child: ChildProcess = spawn(
         launcher.command,
         [...launcher.prefix, "gateway", "run", "--port", String(port), "--bind", "loopback", "--auth", "token", "--token", gatewayToken],

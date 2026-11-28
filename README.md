@@ -7,8 +7,8 @@ End-to-end tests for [OpenClaw](https://openclaw.ai) plugins. The kit installs y
 throwaway OpenClaw, runs a real gateway, and answers with a stub model, so you can check that the
 package you are about to publish works in a real OpenClaw.
 
-- **Your own OpenClaw is never touched.** Each sandbox has its own state directory, config and
-  gateway token, and is deleted afterwards.
+- **Your own OpenClaw is never touched.** Each sandbox has its own state directory, config,
+  gateway port and gateway token, and is deleted afterwards.
 - **No real model is called.** A stub model on `127.0.0.1` answers every request, so tests are
   free, fast and repeatable.
 - **It tests what you ship.** Your plugin is packed with `npm pack` and installed from the

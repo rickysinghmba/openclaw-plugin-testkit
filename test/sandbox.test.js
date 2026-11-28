@@ -20,6 +20,12 @@ test("installs a plugin, runs an agent turn on the stub model, and runs a gatewa
   });
 
   assert.match(await sandbox.version(), /^\d{4}\.\d+\.\d+/);
+  // The sandbox has its own gateway port, so the CLI never looks for a gateway on
+  // OpenClaw's default port, where the user's real gateway may be listening.
+  assert.ok(sandbox.gatewayPort > 0);
+  assert.notEqual(sandbox.gatewayPort, 18789);
+  const configuredPort = await sandbox.cli(["config", "get", "gateway.port"]);
+  assert.match(configuredPort.stdout, new RegExp(String(sandbox.gatewayPort)));
   const installed = await sandbox.installPlugin(join(fixtures, "hello-plugin"));
   assert.equal(installed.id, "testkit-hello");
   const plugin = await sandbox.assertPluginLoaded("testkit-hello");
@@ -31,7 +37,7 @@ test("installs a plugin, runs an agent turn on the stub model, and runs a gatewa
   assert.ok(stub.requests.length >= 1);
 
   const gateway = await sandbox.startGateway();
-  assert.ok(gateway.port > 0);
+  assert.equal(gateway.port, sandbox.gatewayPort);
   assert.match(gateway.logs(), /\[gateway\] ready/);
   // The CLI keeps working while the gateway owns the state directory.
   await sandbox.setConfig("agents.defaults.model.primary", stub.modelRef);
