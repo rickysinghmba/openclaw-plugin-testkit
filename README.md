@@ -1,6 +1,7 @@
 # openclaw-plugin-testkit
 
 [![CI](https://github.com/rickysinghmba/openclaw-plugin-testkit/actions/workflows/ci.yml/badge.svg)](https://github.com/rickysinghmba/openclaw-plugin-testkit/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/openclaw-plugin-testkit)](https://www.npmjs.com/package/openclaw-plugin-testkit)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 End-to-end tests for [OpenClaw](https://openclaw.ai) plugins. The kit installs your plugin into a
@@ -30,10 +31,8 @@ those: does the packed plugin install, load and work in a running OpenClaw?
 
 ## Install
 
-Until the first npm release, install from GitHub:
-
 ```bash
-npm install --save-dev github:rickysinghmba/openclaw-plugin-testkit
+npm install --save-dev openclaw-plugin-testkit
 ```
 
 ## Quick check from the command line
